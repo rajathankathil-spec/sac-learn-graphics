@@ -67,10 +67,10 @@ function modMenu(active) {
 }
 function header(active) {
   const links = NAV.map(([k, l, i], j) => `<a href="#/${k}" class="navicon ${active === k ? 'on' : ''}" aria-label="${l}" data-label="${l}">${ic(i)}<span class="navicon-label">${l}</span></a>${j === 0 ? modMenu(active) : ''}`).join('');
-  return `<header class="site-header"><div class="bar">${brand()}<nav class="nav" aria-label="Main">${links}</nav><div class="hdr-right"><a class="btn sm back-sac" href="${SAC_URL}" target="_blank" rel="noopener noreferrer">${ic('left', 15)}<span>Back to SAC</span></a><button class="icon-btn" data-theme-btn></button><button class="icon-btn menu-btn" data-menu aria-label="Open menu">${ic('menu')}</button></div></div><div class="scroll-ruler" aria-hidden="true"><i></i></div></header>
+  return `<header class="site-header"><div class="bar">${brand()}<nav class="nav" aria-label="Main">${links}</nav><div class="hdr-right"><a class="btn sm back-sac" href="${SAC_URL}" target="_blank" rel="noopener noreferrer">${ic('left', 15)}<span class="l-full">Back to SAC</span><span class="l-short">SAC</span></a><button class="icon-btn" data-theme-btn></button><button class="icon-btn menu-btn" data-menu aria-label="Open menu">${ic('menu')}</button></div></div><div class="scroll-ruler" aria-hidden="true"><i></i></div></header>
   <div class="drawer" id="drawer"><div class="scrim" data-close></div><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-weight:500">Engineering Graphics</b><button class="icon-btn" data-close aria-label="Close menu">${ic('x')}</button></div>
   <a href="${SAC_URL}" target="_blank" rel="noopener noreferrer" class="dr-sac">${ic('left', 18)} Back to SAC</a>
-  ${NAV.map(([k, l, i], j) => `<a href="#/${k}" class="${active === k ? 'on' : ''}">${ic(i)} ${l}</a>${j === 0 ? `<div class="dr-mods">${E.modules.map(m => `<a href="${firstTopic(m)}"><span class="mmenu-n">${m.n}</span>${m.title}</a>`).join('')}</div>` : ''}`).join('')}</div></div>`;
+  ${NAV.map(([k, l, i], j) => `<a href="#/${k}" class="${active === k ? 'on' : ''}">${ic(i)} ${l}</a>${j === 0 ? `<div class="dr-lbl">Modules</div><div class="dr-mods">${E.modules.map(m => `<a href="${firstTopic(m)}"><span class="mmenu-n">${m.n}</span>${m.title}</a>`).join('')}</div>` : ''}`).join('')}</div></div>`;
 }
 function footer() {
   return `<footer class="site"><div class="in"><div><b><span style="color:var(--accent)">©</span> 2026 SAC LEARN</b><span style="margin:0 8px;color:var(--subtle)">·</span>KSU CET Student Assist Cell</div><div class="foot-ics"><a class="foot-ic" href="https://www.instagram.com/ksu.cet/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">${ic('insta', 20)}</a><span class="foot-ic off" title="YouTube (link coming soon)" aria-label="YouTube (link coming soon)">${ic('yt', 20)}</span><span class="foot-ic off" title="Email (link coming soon)" aria-label="Email (link coming soon)">${ic('mail', 20)}</span></div><div>Developed by <b>Rajath A</b></div></div></footer>`;
@@ -106,7 +106,7 @@ function route() {
   const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean);
   const key = parts.join('/'); if (key === prevKey) return; prevKey = key;
   const go = () => { scrollTo(0, 0); render(parts); };
-  if (!RM && document.startViewTransition && prevParts !== null) document.startViewTransition(go); else go();
+  if (!RM && document.startViewTransition && prevParts !== null) { const vt = document.startViewTransition(go); [vt.ready, vt.finished, vt.updateCallbackDone].forEach(p => p && p.catch(() => { })); } else go();
   prevParts = parts;
 }
 let prevParts = null;
@@ -182,7 +182,7 @@ function wireAttempts(el) {
 function topicPage([tid]) {
   const all = topics(), idx = all.findIndex(t => t.id === tid); if (idx < 0) return home();
   const t = all[idx], prev = all[idx - 1], next = all[idx + 1], tq = E.quiz.filter(q => q.t === t.id), mod = E.modules.find(m => m.n === t.m);
-  const html = `<div class="wrap"><div class="with-side">${sidebar(t.id)}<div style="min-width:0">
+  const html = `<div class="wrap"><div class="with-side">${sidebar(t.id)}<div style="min-width:0"><div class="m-mods"><small>Jump to a topic</small><select data-jump aria-label="Jump to a topic">${E.modules.map(mm => `<optgroup label="Module ${mm.n} · ${mm.title}">${mm.topics.map(x => `<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${x.title}</option>`).join('')}</optgroup>`).join('')}</select></div>
   <div class="topic-hero"><span class="label">Module ${t.m} · ${mod.title}</span><h1>${t.title}</h1><p>${t.sum}</p><div class="chips">${t.internal ? '<span class="chip warn-chip">Internal assessment only</span>' : ''}${(t.chips || []).map(c => `<span class="chip ghost">${c}</span>`).join('')}</div></div>
   <div class="tabs" role="tablist"><button class="tab on" data-tab="n">${ic('book', 16)} Learn <span class="ct">${t.draws.length}</span></button><button class="tab" data-tab="p">${ic('pen', 16)} Practice <span class="ct">${t.prac.length}</span></button><button class="tab" data-tab="q">${ic('checks', 16)} Quick check <span class="ct">${tq.length}</span></button><span style="margin-left:auto"></span><button class="btn sm" data-done>${doneSet().has(t.id) ? ic('check', 15) + ' Done' : 'Mark as done'}</button></div>
   <div data-pane="n"><div class="takeaways"><h3>${ic('bulb', 18)} Key points</h3><ul>${t.take.map(x => `<li>${x}</li>`).join('')}</ul></div><div class="notes">${t.body}</div></div>
@@ -192,6 +192,7 @@ function topicPage([tid]) {
   </div></div></div>`;
   const m = page('modules', html, t.title);
   $$('.side .mh', m).forEach(b => b.onclick = () => { const o = b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+  const jm = $('[data-jump]', m); if (jm) jm.onchange = () => { location.hash = '#/topic/' + jm.value; };
   const on = $('.side .tl a.on', m); if (on) on.scrollIntoView({ block: 'nearest' });
   mountEmbeds($('[data-pane=n]', m)); wireAttempts(m);
   let qd = false;
