@@ -551,3 +551,12 @@ select,input[type=number],input[type=text]{height:36px;border:1px solid var(--li
 @keyframes waRing{0%{transform:rotate(0)}20%{transform:rotate(-16deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(6deg)}100%{transform:rotate(0)}}
 @keyframes waRipple{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.7);opacity:0}}
 @media(hover:none){.wa-lk:active .wa-bub{transform:scale(1)}}
+
+/* home story now plays by itself in a loop */
+.home-story{height:auto!important;margin-top:0}
+.home-story .stage{position:relative!important;top:auto;height:auto!important;min-height:min(calc(100vh - var(--hdr) - 24px),760px);padding:24px 0 40px}
+.sdots{display:flex;gap:8px;margin-top:14px}
+.sd{width:22px;height:6px;border-radius:6px;background:var(--line);transition:width .35s var(--ease),background .25s;position:relative}
+.sd::after{content:"";position:absolute;inset:-8px -2px}
+.sd.on{width:40px;background:var(--accent)}
+.sd:hover{background:var(--subtle)}.sd.on:hover{background:var(--accent)}

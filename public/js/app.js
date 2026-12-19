@@ -132,7 +132,7 @@ function home() {
     <h1 aria-label="Engineering Graphics">${word('Engineering', 120)}<br><em>${word('Graphics', 520)}</em></h1>
     <p class="lede fade-up" style="animation-delay:.8s">Every problem in the syllabus, drawn step by step in front of you. Change the numbers, predict the next step, and download the answer as a drawing sheet.</p>
     <div class="ctas fade-up" style="animation-delay:.95s"><a class="btn primary" href="#/topic/${E.modules[0].topics[0].id}">Start Module 1 ${ic('right', 16)}</a><a class="btn" href="#/exam">${ic('cap', 16)} Question papers</a></div>
-    <div class="story-cap"><span class="label" data-sk>Scroll to unfold</span><h2 data-sh>${STORY[0][0]}</h2><p class="step-txt" data-st>${STORY[0][1]}</p><div class="bar"><i></i></div></div></div>
+    <div class="story-cap"><span class="label" data-sk>1 of 6</span><h2 data-sh>${STORY[0][0]}</h2><p class="step-txt" data-st>${STORY[0][1]}</p><div class="bar"><i></i></div><div class="sdots" role="tablist" aria-label="Story steps">${STORY.map((s, i) => `<button type="button" class="sd" data-sd="${i}" aria-label="${s[0]}"></button>`).join('')}</div></div></div>
     <canvas class="story-cv" aria-label="A machined block projected onto three planes, which then unfold into front, top and side views" role="img"></canvas>
   </div></section>
   <div class="wrap">
@@ -153,8 +153,11 @@ function home() {
   const m = page('', html);
   document.title = 'Engineering Graphics · SAC LEARN';
   const sec = $('#story', m), bar = $('.bar i', sec), cap = $('.story-cap', sec); let cur = 0;
-  const prog = () => { const r = sec.getBoundingClientRect(); return RM ? 1 : Math.max(0, Math.min(1, -r.top / (r.height - innerHeight))); };
-  S3.story($('.story-cv', m), () => { const p = prog(); bar.style.width = (p * 100) + '%'; const k = Math.min(5, Math.floor(p * 6.2)); if (k !== cur) { cur = k; cap.classList.add('swap'); setTimeout(() => { $('[data-sh]', cap).textContent = STORY[k][0]; $('[data-st]', cap).textContent = STORY[k][1]; $('[data-sk]', cap).textContent = `${k + 1} of 6`; cap.classList.remove('swap'); }, 160); } sec.classList.toggle('scrolled', p > .02); return p; });
+  const DUR = 28000; let t0 = performance.now();
+  const prog = () => { if (RM) return 1; const u = ((performance.now() - t0) % DUR) / DUR; return Math.min(1, u / 0.93); };
+  $$('[data-sd]', sec).forEach(b => b.onclick = () => { const k = +b.dataset.sd; t0 = performance.now() - ((k + .5) / 6.2) * 0.93 * DUR; });
+  const cvEl = $('.story-cv', m); cvEl.style.transition = 'opacity .4s var(--ease)';
+  S3.story($('.story-cv', m), () => { const p = prog(); bar.style.width = (p * 100) + '%'; const k = Math.min(5, Math.floor(p * 6.2)); if (k !== cur) { cur = k; cap.classList.add('swap'); setTimeout(() => { $('[data-sh]', cap).textContent = STORY[k][0]; $('[data-st]', cap).textContent = STORY[k][1]; $('[data-sk]', cap).textContent = `${k + 1} of 6`; cap.classList.remove('swap'); }, 160); } $$('[data-sd]', sec).forEach((d, i) => d.classList.toggle('on', i === k)); cvEl.style.opacity = !RM && ((performance.now() - t0) % DUR) / DUR > .975 ? 0 : 1; return p; });
   $$('[data-count]', m).forEach(b => { const v = +b.dataset.count; const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect(); const t0 = performance.now(); const f = t => { const u = Math.min(1, (t - t0) / 900); b.textContent = Math.round(v * (1 - Math.pow(1 - u, 3))); if (u < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }); io.observe(b); });
 }
 
@@ -303,7 +306,7 @@ function aboutPage() {
   </div></div>`, 'About');
   waChat($('[data-wa]', m));
 }
-const WA = [['me', 'Hey SAC, Engineering Graphics is scaring me 😅'], ['sac', 'We have got you. Four modules, and every problem is drawn step by step.'], ['me', 'Even lines inclined to both planes?'], ['sac', 'Especially those. Change θ and φ and watch the drawing redraw. 📐'], ['me', 'Can I practise the exam too?'], ['sac', 'Past ESE, model and internal papers, each with animated answers.'], ['me', 'Is it free?'], ['sac', 'Always. Made by students, for students 💚']];
+const WA = [['me', 'Hey SAC, Engineering Graphics is scaring me 😅'], ['sac', 'We have got you. Four modules, and every problem is drawn step by step.'], ['me', 'Even lines inclined to both planes?'], ['sac', 'Especially those. Change θ and φ and watch the drawing redraw. 📐'], ['me', 'Can I practise the exam too?'], ['sac', 'Past ESE, model and internal papers, each with animated answers.'], ['me', 'Is it free?'], ['sac', 'Always. Made by students, for students 💙']];
 function waChat(root) {
   const box = $('[data-wa-b]', root), st = $('[data-wa-st]', root); const T = []; let dead = false, running = false;
   const later = (fn, ms) => { const id = setTimeout(() => { if (!dead && root.isConnected) fn(); }, ms); T.push(id); };
