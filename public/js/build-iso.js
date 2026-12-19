@@ -12,7 +12,7 @@ const partName = p => p.t === 'prism' || p.t === 'pyramid' ? `${POLY[p.n]} ${p.t
 function scene(parts) {
   let z = 0; const out = [];
   parts.forEach(p => {
-    if (p.t === 'sphere') { const R = p.d / 2, c = [0, 0, z + R]; out.push({ p, sphere: { c, R }, z0: z, z1: z + 2 * R, contact: [0, 0, z] }); z += 2 * R; return; }
+    if (p.t === 'sphere') { const R = p.d / 2, ox = p.off ? p.off[0] : 0, oy = p.off ? p.off[1] : 0, c = [ox, oy, z + R]; out.push({ p, sphere: { c, R }, z0: z, z1: z + 2 * R, contact: [ox, oy, z] }); z += 2 * R; return; }
     if (p.t === 'hemi') { const R = p.d / 2; if (p.up !== false) { const c = [0, 0, z]; out.push({ p, hemi: { c, R, up: true }, z0: z, z1: z + R }); z += R; } else { const c = [0, 0, z + R]; out.push({ p, hemi: { c, R, up: false }, z0: z, z1: z + R, contact: [0, 0, z] }); z += R; } return; }
     let m;
     if (p.t === 'box') m = GE.solid({ type: 'box', a: p.a, b: p.b ?? p.a, h: p.h, n: 4 });

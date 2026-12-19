@@ -565,6 +565,72 @@ IS('n-is11', 'Rivet head', 'A rivet head is a hemisphere of diameter {D} mm plac
 IS('n-is12', 'Sphere on a sphere', 'A sphere of diameter {d} mm is placed on top of another sphere of diameter {D} mm. Draw the isometric projection.',
   { d: 30, D: 50 }, [sl('d', 'Upper sphere', 20, 45, ' mm')], p => [{ t: 'sphere', d: p.D }, { t: 'sphere', d: p.d }]);
 
+
+/* ===================== PAST PAPERS: MAY 2025, DEC 2025, MAY 2026 ===================== */
+const PQ = (id, m, title, src, q, p, sls, build, marks = 15) => def(id, { m, title, marks, src, q, p, sl: sls, build });
+const fvtv = (TL, tv, fv) => { const dx = Math.sqrt(Math.max(0, fv * fv + tv * tv - TL * TL)); return { dx, dh: Math.sqrt(Math.max(0, fv * fv - dx * dx)), dd: Math.sqrt(Math.max(0, tv * tv - dx * dx)) }; };
+const M25 = 'KTU ESE, May 2025', D25 = 'KTU ESE, Dec 2025', M26 = 'KTU ESE, May 2026';
+/* May 2025 */
+PQ('m25-1', 1, 'Line with TL, top view and front view lengths', M25, 'A line MN, {TL} mm long, has a top view of {tv} mm and a front view of {fv} mm. End M is {Ah} mm above HP and {Ad} mm in front of VP. Draw the projections, determine the true and apparent inclinations and locate the traces. The line is in the first quadrant.',
+  { TL: 75, tv: 65, fv: 55, Ah: 20, Ad: 10 }, [sl('tv', 'Top view length', 45, 74, ' mm'), sl('fv', 'Front view length', 45, 74, ' mm')],
+  p => { const f = fvtv(p.TL, p.tv, p.fv); return B.line({ r: 'ends', Ah: p.Ah, Ad: p.Ad, Bh: p.Ah + f.dh, Bd: p.Ad + f.dd, dx: f.dx, traces: true, nm: ['m', 'n'] }); });
+PQ('m25-2', 1, 'Front view inclined 40°, both views 55 mm', M25, 'End C of a line CD is {Ah} mm above HP and {Ad} mm in front of VP. Its front view is {fv} mm long and inclined at {al}° to xy, and its top view is {tv} mm long. Find the true length and inclinations and locate the traces. The line is in the first quadrant.',
+  { Ah: 10, Ad: 20, fv: 55, al: 40, tv: 55 }, [sl('al', 'α (front view)', 15, 70, '°')],
+  p => { const dx = p.fv * Math.cos(p.al * Math.PI / 180), dh = p.fv * Math.sin(p.al * Math.PI / 180), dd = Math.sqrt(Math.max(0, p.tv * p.tv - dx * dx)); return B.line({ r: 'ends', Ah: p.Ah, Ad: p.Ad, Bh: p.Ah + dh, Bd: p.Ad + dd, dx, traces: true, nm: ['c', 'd'] }); });
+PQ('m25-3', 2, 'Pentagonal prism on a corner, slant edge 45° and 45°', M25, 'A pentagonal prism, side of base {s} mm and axis {h} mm, rests on a base corner on HP with its slant edge inclined at {th}° to HP and {ph}° to VP. Draw the projections.',
+  { s: 30, h: 80, th: 45, ph: 45 }, [sl('th', 'Edge with HP', 10, 80, '°'), sl('ph', 'Edge with VP', 5, 80, '°')],
+  p => ST({ solid: { type: 'prism', n: 5, side: p.s, h: p.h }, orient: 'cornerR', s2: { k: 'axis', v: p.th }, s3: { k: 'axisVP', v: p.ph } }));
+PQ('m25-4', 2, 'Pentagonal pyramid, axis 45° to HP and 40° to VP', M25, 'A pentagonal pyramid of base edge {s} mm and height {h} mm rests on HP on a base edge with its axis inclined at {th}° to HP and {ph}° to VP. Draw its projections.',
+  { s: 30, h: 50, th: 45, ph: 40 }, [sl('th', 'Axis with HP', 10, 80, '°'), sl('ph', 'Axis with VP', 5, 80, '°')],
+  p => ST({ solid: { type: 'pyramid', n: 5, side: p.s, h: p.h }, orient: 'edgeR', s2: { k: 'axis', v: p.th }, s3: { k: 'axisVP', v: p.ph } }));
+PQ('m25-5', 3, 'Cylinder cut 10 mm below the top', M25, 'A cylinder of height {h} mm and diameter {d} mm rests on its base on HP. It is cut by a plane perpendicular to VP, inclined at {ang}° to HP, cutting the axis {a} mm below the top face. Draw the projections of the cut cylinder and the true shape of the section.',
+  { h: 60, d: 50, ang: 40, a: 10 }, [sl('ang', 'Plane with HP', 15, 60, '°'), sl('a', 'Below the top', 5, 40, ' mm')],
+  p => SEC({ solid: { type: 'cyl', d: p.d, h: p.h }, plane: { t: 'aip', ang: p.ang, through: { axis: p.h - p.a } } }));
+PQ('m25-6', 3, 'Truncated cone, development', M25, 'A right circular cone of base diameter {d} mm and height {h} mm rests on its base on HP. A plane perpendicular to VP and inclined at {ang}° to HP cuts the cone, bisecting its axis. Draw the development of the truncated cone.',
+  { d: 50, h: 60, ang: 30 }, [sl('ang', 'Plane with HP', 10, 50, '°')], p => DEV({ solid: { type: 'cone', d: p.d, h: p.h }, plane: { t: 'aip', ang: p.ang, through: { axis: p.h / 2 } } }));
+PQ('m25-7', 4, 'Sphere on a cylindrical slab', M25, 'A sphere of {ds} mm diameter is kept centrally on top of a cylindrical slab of {d} mm diameter and {t} mm thickness. Draw the isometric view of the combination.',
+  { ds: 70, d: 60, t: 10 }, [sl('ds', 'Sphere diameter', 40, 80, ' mm')], p => ISO([{ t: 'cyl', d: p.d, h: p.t }, { t: 'sphere', d: p.ds }], 'view'));
+PQ('m25-8', 4, 'Sphere off-centre on a rectangular block', M25, 'A sphere of {r} mm radius is kept on top of a rectangular block {L} mm long, {W} mm wide and {t} mm thick. The sphere rests at a point {e} mm from each of two adjacent top edges. Draw the isometric projection of the combination.',
+  { r: 25, L: 80, W: 60, t: 15, e: 30 }, [sl('e', 'From the edges', 25, 40, ' mm')], p => ISO([{ t: 'box', a: p.L, b: p.W, h: p.t }, { t: 'sphere', d: 2 * p.r, off: [p.e - p.L / 2, p.e - p.W / 2] }]));
+/* December 2025 */
+PQ('d25-1', 1, 'Line from a point on HP, θ 30° and φ 45°', D25, 'End C of a line CD is on HP and {Ad} mm in front of VP. The line, {TL} mm long, is inclined at {th}° to HP and {ph}° to VP. Draw its projections, find the apparent lengths and inclinations, and locate the traces.',
+  { TL: 80, th: 30, ph: 45, Ah: 0, Ad: 25 }, [SLL.TL, SLL.th, SLL.ph], p => B.line({ r: 'rot', ...p, traces: true, nm: ['c', 'd'] }));
+PQ('d25-2', 1, 'Line from TL, top view and front view lengths', D25, 'End P of a line PQ, {TL} mm long, is {Ah} mm above HP and {Ad} mm in front of VP. Its top view is {tv} mm and its front view {fv} mm long. Draw the projections, find the true inclinations and mark the traces.',
+  { TL: 60, tv: 50, fv: 40, Ah: 15, Ad: 20 }, [sl('tv', 'Top view length', 35, 59, ' mm'), sl('fv', 'Front view length', 35, 59, ' mm')],
+  p => { const f = fvtv(p.TL, p.tv, p.fv); return B.line({ r: 'ends', Ah: p.Ah, Ad: p.Ad, Bh: p.Ah + f.dh, Bd: p.Ad + f.dd, dx: f.dx, traces: true, nm: ['p', 'q'] }); });
+PQ('d25-3', 2, 'Hexagonal pyramid on a base corner', D25, 'A hexagonal pyramid of base side {s} mm and axis {h} mm rests on a base corner on HP. Its axis is inclined at {th}° to HP and the top view of the axis is inclined at {be}° to VP. The apex is away from VP and towards the right.',
+  { s: 30, h: 60, th: 30, be: 45 }, [sl('th', 'Axis with HP', 10, 80, '°'), sl('be', 'Axis top view with xy', 0, 90, '°')],
+  p => ST({ solid: { type: 'pyramid', n: 6, side: p.s, h: p.h }, orient: 'cornerR', s2: { k: 'axis', v: p.th }, s3: { k: 'axisTV', v: p.be } }));
+PQ('d25-5', 3, 'Development of a cut pentagonal pyramid', D25, 'A pentagonal pyramid of base edge {s} mm and height {h} mm rests on its base on HP with a base edge parallel to VP. A plane inclined at {ang}° to HP, perpendicular to VP, passes through the mid-point of the axis. The top portion is removed. Draw the development of the remaining portion.',
+  { s: 30, h: 60, ang: 40 }, [sl('ang', 'Plane with HP', 10, 55, '°')], p => DEV({ solid: { type: 'pyramid', n: 5, side: p.s, h: p.h }, orient: 'edgeF', plane: { t: 'aip', ang: p.ang, through: { axis: p.h / 2 } } }));
+PQ('d25-6', 3, 'Square prism cut through a body diagonal', D25, 'A square prism of base side {s} mm and axis {h} mm rests on its base on HP with a base edge inclined at {e}° to VP. It is cut by a plane perpendicular to VP, inclined to HP and passing through a body diagonal. Draw its front view, sectional top view and true shape. Find the inclination of the plane with xy.',
+  { s: 35, h: 65, e: 45 }, [sl('e', 'Base edge with VP', 0, 60, '°')],
+  p => SEC({ solid: { type: 'prism', n: 4, side: p.s, h: p.h }, orient: { edgeAng: p.e }, plane: { t: 'aip', through: { v: 0 }, to: { v: 6 } } }));
+PQ('d25-7', 4, 'Square pyramid on a hemisphere', D25, 'Draw the isometric view of a square pyramid of base side {s} mm and height {h} mm resting with its base centrally on the circular face of a hemisphere of diameter {d} mm.',
+  { s: 24, h: 40, d: 50 }, [sl('h', 'Pyramid height', 25, 60, ' mm')], p => ISO([{ t: 'hemi', d: p.d, up: false }, { t: 'pyramid', n: 4, side: p.s, h: p.h, orient: 'edgeF' }], 'view'));
+PQ('d25-8', 4, 'Cylinder on a square plate', D25, 'A cylinder of base diameter {d} mm and axis length {h} mm is placed centrally on the top of a square plate of side {a} mm and thickness {t} mm. Draw the isometric view of the combination.',
+  { d: 40, h: 55, a: 55, t: 18 }, [sl('h', 'Cylinder height', 30, 80, ' mm')], p => ISO([{ t: 'box', a: p.a, h: p.t }, { t: 'cyl', d: p.d, h: p.h }], 'view'));
+/* May 2026 */
+PQ('m26-1', 1, 'Line from a point on VP', M26, 'A line AB, {TL} mm long, is inclined at {ph}° to VP and {th}° to HP. One end is {Ah} mm above HP and in VP. Draw the projections, measure the front view and top view, and determine the inclinations.',
+  { TL: 100, th: 30, ph: 45, Ah: 30, Ad: 0 }, [SLL.TL, SLL.th, SLL.ph], p => B.line({ r: 'rot', ...p }));
+PQ('m26-2', 1, 'Line from the first to the second quadrant', M26, 'End P of a line PQ, {TL} mm long, is {Ah} mm above HP and {Ad} mm in front of VP. The line is inclined at {th}° to HP and {ph}° to VP. P is in the first quadrant and Q in the second. Draw the projections, indicate the traces and find the apparent inclinations.',
+  { TL: 100, th: 45, ph: 30, Ah: 30, Ad: 20 }, [SLL.TL, SLL.th, SLL.ph], p => B.line({ r: 'rot', ...p, sd: -1, traces: true, nm: ['p', 'q'] }));
+PQ('m26-3', 2, 'Cube resting on an edge', M26, 'A cube of {s} mm side rests with one of its edges on HP so that a square face containing that edge is inclined at {b}° to HP. The edge on which it rests is inclined at {ph}° to VP. Draw its projections.',
+  { s: 30, b: 30, ph: 60 }, [sl('b', 'Face with HP', 10, 80, '°'), sl('ph', 'Edge with VP', 0, 90, '°')],
+  p => ST({ solid: { type: 'prism', n: 4, side: p.s, h: p.s }, orient: 'edgeR', s2: { k: 'base', v: p.b }, s3: { k: 'edgeTV', a: 0, b: 1, v: p.ph } }));
+PQ('m26-4', 2, 'Pentagonal pyramid lying on VP', M26, 'A pentagonal pyramid of base side {s} mm and axis {h} mm rests on VP on a base edge, with the triangular face containing that edge lying on VP. The front view of the axis makes {al}° with xy. Draw the projections with the vertex nearer to HP.',
+  { s: 30, h: 70, al: 45 }, [sl('al', 'Axis front view with xy', 10, 80, '°')],
+  p => ST({ solid: { type: 'pyramid', n: 5, side: p.s, h: p.h }, rest: 'VP', orient: 'edgeR', s2: { k: 'face', lat: 0 }, s3: { k: 'axisFV', v: p.al } }));
+PQ('m26-5', 3, 'Cone cut by a plane 60° to VP', M26, 'A cone of base diameter {d} mm and axis {h} mm stands on its base on the ground. It is cut by a plane perpendicular to HP and inclined at {ang}° to VP, {dy} mm from the top view of the axis and in front of it. Draw the sectional elevation and the true shape of the section.',
+  { d: 60, h: 80, ang: 60, dy: 8 }, [sl('ang', 'Plane with VP', 20, 85, '°'), sl('dy', 'From the axis', 0, 20, ' mm')],
+  p => SEC({ solid: { type: 'cone', d: p.d, h: p.h }, plane: { t: 'avp', ang: p.ang, through: { dy: p.dy }, keep: 'back' } }));
+PQ('m26-6', 3, 'Square pyramid cut at 45°, development', M26, 'A square pyramid of base side {s} mm and axis {h} mm has its base on HP with all base edges equally inclined to VP. A plane perpendicular to VP and inclined at {ang}° to HP bisects the axis. Draw the sectional top view and the development of the lateral surface of the remaining solid.',
+  { s: 40, h: 70, ang: 45 }, [sl('ang', 'Plane with HP', 10, 60, '°')], p => DEV({ solid: { type: 'pyramid', n: 4, side: p.s, h: p.h }, orient: 'cornerF', plane: { t: 'aip', ang: p.ang, through: { axis: p.h / 2 } } }));
+PQ('m26-7', 4, 'Pyramid on a cube on a cylindrical slab', M26, 'A cylindrical slab {D} mm in diameter and {t} mm thick is surmounted by a cube of {a} mm side. On top of the cube rests a square pyramid of altitude {h} mm and base side {s} mm. The axes coincide. Draw the isometric view.',
+  { D: 75, t: 20, a: 37, h: 37, s: 25 }, [sl('h', 'Pyramid height', 20, 60, ' mm')], p => ISO([{ t: 'cyl', d: p.D, h: p.t }, { t: 'box', a: p.a, h: p.a }, { t: 'pyramid', n: 4, side: p.s, h: p.h, orient: 'edgeF' }], 'view'));
+PQ('m26-8', 4, 'Pyramid on a cylinder on a square block', M26, 'A square pyramid rests centrally on a cylindrical block, which rests centrally on a square block. The pyramid has a base of {s} mm side and a {h} mm axis, the cylinder is {d} mm in diameter and {t} mm thick, and the square block is {a} mm side and {t2} mm thick. Draw the isometric projection.',
+  { s: 25, h: 40, d: 50, t: 20, a: 70, t2: 15 }, [sl('h', 'Pyramid height', 25, 60, ' mm')], p => ISO([{ t: 'box', a: p.a, h: p.t2 }, { t: 'cyl', d: p.d, h: p.t }, { t: 'pyramid', n: 4, side: p.s, h: p.h, orient: 'edgeF' }]));
+
 /* ===================== SYLLABUS AND NOTES ===================== */
 const D = id => `<div class="embed" data-draw="${id}"></div>`, A = id => `<div class="embed" data-anim="${id}"></div>`;
 const MOD = [
@@ -741,6 +807,12 @@ const PAPERS = [
     mods: [[['ln-rot', 15], ['tl-quad', 15]], [['so-hexese', 15], ['so-sqface45', 15]], [['sc-cone', 15], ['dv-int2', 15]], [['ic-frsph', 15], ['ic-pr1', 15]]] },
   { id: 'set-b', title: 'Practice paper B', kind: 'Practice', marks: 60, dur: '2 hrs 30 min', note: 'Written by SAC LEARN in the KTU pattern. Answer any one full question from each module.',
     mods: [[['ln-pha', 15], ['tr-pr1', 15]], [['so-pr-hexpyr', 15], ['so-pr-cyl', 15]], [['sc-pentpyrAVP', 15], ['dv-hex', 15]], [['ic-hemiup', 15], ['ic-pr2', 15]]] },
+  { id: 'ese-may26', title: 'End semester exam, May 2026', kind: 'ESE', marks: 60, dur: '2 hrs 30 min', note: 'Answer any one full question from each module. Each question carries 15 marks. Retain construction lines and show necessary dimensions.',
+    mods: [[['m26-1', 15], ['m26-2', 15]], [['m26-3', 15], ['m26-4', 15]], [['m26-5', 15], ['m26-6', 15]], [['m26-7', 15], ['m26-8', 15]]] },
+  { id: 'ese-dec25', title: 'End semester exam, December 2025', kind: 'ESE', marks: 60, dur: '2 hrs 30 min', note: 'Answer any one full question from each module. Each question carries 15 marks. Question 4 (cube with its body diagonal perpendicular to VP) is not animated yet; the remaining seven are.',
+    mods: [[['d25-1', 15], ['d25-2', 15]], [['d25-3', 15]], [['d25-5', 15], ['d25-6', 15]], [['d25-7', 15], ['d25-8', 15]]] },
+  { id: 'ese-may25', title: 'End semester exam, May 2025', kind: 'ESE', marks: 60, dur: '2 hrs 30 min', note: 'Answer any one full question from each module. Each question carries 15 marks. Retain construction lines and show necessary dimensions.',
+    mods: [[['m25-1', 15], ['m25-2', 15]], [['m25-3', 15], ['m25-4', 15]], [['m25-5', 15], ['m25-6', 15]], [['m25-7', 15], ['m25-8', 15]]] },
   { id: 'set-c', title: 'Practice paper C (college notes)', kind: 'Practice', marks: 60, dur: '2 hrs 30 min', note: 'Built from the problem types in the college notes. Answer any one full question from each module.',
     mods: [[['n-ln1', 15], ['n-tr1', 15]], [['n-so5', 15], ['n-so3', 15]], [['n-sc2', 15], ['n-dv4', 15]], [['n-is10', 15], ['n-is6', 15]]] },
 ];
